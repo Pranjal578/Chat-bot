@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>TechAssist AI Support</title>
+  <style>
+    body { font-family: "Segoe UI", Arial; background:#f5f6fa; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; }
+    .chat-container { width:380px; background:#fff; border-radius:12px; box-shadow:0 4px 20px rgba(0,0,0,0.1); display:flex; flex-direction:column; overflow:hidden; }
+    .chat-header { background:#0078d7; color:#fff; padding:15px; font-weight:bold; display:flex; justify-content:space-between; align-items:center; }
+    .chat-body { flex:1; padding:10px; overflow:auto; display:flex; flex-direction:column; }
+    .message { max-width:80%; margin:5px 0; padding:10px; border-radius:10px; word-wrap:break-word; }
+    .user-message { align-self:flex-end; background:#0078d7; color:#fff; border-bottom-right-radius:0; }
+    .bot-message { align-self:flex-start; background:#e5e5ea; color:#000; border-bottom-left-radius:0; }
+    .input-area { display:flex; border-top:1px solid #ddd; background:#fff; }
+    .input-area input { flex:1; border:none; padding:10px; font-size:15px; outline:none; }
+    .input-area button { background:#0078d7; border:none; color:#fff; padding:0 15px; cursor:pointer; }
+    .typing { font-style:italic; color:gray; font-size:13px; margin:5px; display:none; }
+    .feedback { text-align:center; padding:10px; display:none; }
+    .feedback button { margin:5px; border:none; padding:8px 12px; border-radius:5px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div class="chat-header">
+      <span>🤖 TechAssist AI</span>
+      <span class="status">🟢 Online</span>
+    </div>
+
+    <div class="chat-body" id="chatBody">
+      <div class="bot-message message">Hello! I'm TechAssist, your AI support agent. How can I help you today?</div>
+    </div>
+
+    <div class="typing" id="typing">TechAssist is typing...</div>
+
+    <div class="input-area">
+      <input id="userInput" placeholder="Type your issue here..." />
+      <button onclick="sendMessage()">➤</button>
+    </div>
+
+    <div class="feedback" id="feedback">
+      <p>Was this chat helpful?</p>
+      <button onclick="sendFeedback(true)">👍 Yes</button>
+      <button onclick="sendFeedback(false)">👎 No</button>
+    </div>
+  </div>
+
+  <script>
+    const chatBody = document.getElementById("chatBody");
+    const userInput = document.getElementById("userInput");
+    const typing = document.getElementById("typing");
+    const feedback = document.getElementById("feedback");
+
+    function appendMessage(text, sender) {
+      const msg = document.createElement("div");
+      msg.classList.add("message", sender === "user" ? "user-message" : "bot-message");
+      msg.innerText = text;
+      chatBody.appendChild(msg);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    async function sendMessage() {
+      const text = userInput.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      userInput.value = "";
+      await sendToBackend(text);
+    }
+
+    async function sendToBackend(userText) {
+      typing.style.display = "block";
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: userText })
+        });
+        const data = await res.json();
+        typing.style.display = "none";
+        appendMessage(data.reply, "bot");
+
+        if (data.escalation_id) {
+          // show waiting message and poll for resolution
+          appendMessage("Waiting for a human agent to respond… (you can open the agent dashboard at /agent)", "bot");
+          pollForResolution(data.escalation_id);
+        } else {
+          // known answer, show feedback
+          feedback.style.display = "block";
+        }
+      } catch (err) {
+        typing.style.display = "none";
+        appendMessage("⚠️ Connection error. Please try again.", "bot");
+      }
+    }
+
+    // Polls escalation entry until resolved
+    async function pollForResolution(escId) {
+      const pollInterval = 3000; // 3s
+      const maxAttempts = 40; // ~2 minutes
+      let attempts = 0;
+
+      const interval = setInterval(async () => {
+        attempts++;
+        try {
+          const res = await fetch("/api/escalation/" + escId);
+          if (res.status === 200) {
+            const entry = await res.json();
+            if (entry.status === "resolved") {
+              clearInterval(interval);
+              appendMessage("👨‍💻 Human Agent (" + (entry.agent_name || "Agent") + "): " + entry.agent_answer, "bot");
+              appendMessage("✅ I’ve learned this for next time!", "bot");
+              feedback.style.display = "block";
+              return;
+            }
+          } else {
+            // keep waiting
+          }
+        } catch (e) {
+          // ignore network errors while polling
+        }
+        if (attempts >= maxAttempts) {
+          clearInterval(interval);
+          appendMessage("⚠️ No agent response yet. Try again later or contact support.", "bot");
+        }
+      }, pollInterval);
+    }
+
+    function sendFeedback(isHelpful) {
+      feedback.style.display = "none";
+      appendMessage(isHelpful ? "Thank you for your feedback!" : "Thanks — we'll try to improve.", "bot");
+    }
+  </script>
+</body>
+</html>
