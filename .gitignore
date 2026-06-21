@@ -1,0 +1,27 @@
+# Environment variables & Secrets
+.env
+.env.*
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Databases & Persisted User Profile Data
+data/
+
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Editor / IDE settings
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp

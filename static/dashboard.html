@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Barnaby - Memory Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f1026 0%, #17193b 50%, #0d0e1f 100%);
+      --glass-bg: rgba(255, 255, 255, 0.03);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --accent-color: #6366f1;
+      --accent-glow: #818cf8;
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --card-border: rgba(255, 255, 255, 0.06);
+      --danger-color: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.1);
+      --success-color: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Background Orbs */
+    .bg-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      z-index: 0;
+      opacity: 0.35;
+      pointer-events: none;
+    }
+    .orb-1 {
+      width: 500px;
+      height: 500px;
+      background: #8b5cf6;
+      top: -100px;
+      left: -150px;
+    }
+    .orb-2 {
+      width: 450px;
+      height: 450px;
+      background: #3b82f6;
+      bottom: -100px;
+      right: -100px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1100px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      padding: 30px;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+      animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--glass-border);
+      padding-bottom: 20px;
+    }
+
+    .title-group h1 {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #a855f7 0%, #6366f1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .title-group p {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--glass-border);
+      gap: 10px;
+    }
+
+    .tab {
+      padding: 12px 24px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .tab:hover {
+      color: var(--text-main);
+    }
+
+    .tab.active {
+      color: var(--accent-color);
+      border-bottom-color: var(--accent-color);
+    }
+
+    /* Content Area */
+    .content-section {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .content-section.active {
+      display: flex;
+    }
+
+    /* Manual Add Form */
+    .add-fact-form {
+      display: flex;
+      gap: 15px;
+      background: rgba(255, 255, 255, 0.02);
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid var(--glass-border);
+    }
+
+    .input-field {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.01);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-color);
+    }
+
+    .btn-submit {
+      background: var(--accent-color);
+      color: #fff;
+      border-color: transparent;
+    }
+    .btn-submit:hover {
+      background: var(--accent-glow);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .card-text {
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .card-meta {
+      font-size: 12px;
+      color: var(--text-sub);
+      margin-top: 8px;
+    }
+
+    .btn-delete {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      color: var(--danger-color);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-delete:hover {
+      background: var(--danger-bg);
+      border-color: var(--danger-color);
+    }
+
+    /* Safety Log Cards */
+    .safety-card {
+      border-left: 4px solid var(--danger-color);
+      background: rgba(239, 68, 68, 0.03);
+    }
+
+    .badge-keywords {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      background: var(--danger-bg);
+      color: var(--danger-color);
+      margin-top: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-sub);
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="title-group">
+        <h1>Memory & Fact Dashboard</h1>
+        <p>Explore and manage what Barnaby has persisted in his long-term memory engine</p>
+      </div>
+      <button class="btn" onclick="window.location.href='/'">🡰 Back to Chat</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab(event, 'factsSection')">💡 User Facts</button>
+      <button class="tab" onclick="switchTab(event, 'memoriesSection')">📖 Episodic Memories</button>
+      <button class="tab" onclick="switchTab(event, 'safetySection')">🛡️ Safety Incidents</button>
+    </div>
+
+    <!-- 1. Facts Section -->
+    <div class="content-section active" id="factsSection">
+      <div class="add-fact-form">
+        <input type="text" class="input-field" id="newFactInput" placeholder="Add a custom fact manually (e.g. 'Loves to wake up at 7 AM')..." />
+        <button class="btn btn-submit" onclick="addFact()">Add Fact</button>
+      </div>
+      <div class="grid" id="factsGrid">
+        <div class="empty-state">Loading user facts...</div>
+      </div>
+    </div>
+
+    <!-- 2. Memories Section -->
+    <div class="content-section" id="memoriesSection">
+      <div class="grid" id="memoriesGrid">
+        <div class="empty-state">Loading episodic memories...</div>
+      </div>
+    </div>
+
+    <!-- 3. Safety Section -->
+    <div class="content-section" id="safetySection">
+      <div class="grid" id="safetyGrid">
+        <div class="empty-state">Loading safety logs...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tab switching logic
+    function switchTab(event, sectionId) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      
+      event.target.classList.add('active');
+      document.getElementById(sectionId).classList.add('active');
+
+      if (sectionId === 'factsSection') loadFacts();
+      if (sectionId === 'memoriesSection') loadMemories();
+      if (sectionId === 'safetySection') loadSafetyLogs();
+    }
+
+    // --- Facts Operations ---
+    async function loadFacts() {
+      const container = document.getElementById("factsGrid");
+      container.innerHTML = '<div class="empty-state">Fetching facts...</div>';
+      try {
+        const res = await fetch("/api/facts");
+        const list = await res.json();
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state">Barnaby hasn\'t learned any static facts about you yet. Try chatting more!</div>';
+          return;
+        }
+        container.innerHTML = list.map(item => `
+          <div class="card">
+            <div>
+              <div class="card-text">${escapeHtml(item.fact)}</div>
+              <div class="card-meta">Recorded: ${new Date(item.updated_at).toLocaleString()}</div>
+            </div>
+            <button class="btn-delete" onclick="deleteFact(${item.id})">Delete</button>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = '<div class="empty-state">⚠️ Failed to load facts.</div>';
+      }
+    }
+
+    async function addFact() {
+      const input = document.getElementById("newFactInput");
+      const text = input.value.trim();
+      if (!text) return;
+      try {
+        const res = await fetch("/api/facts", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fact: text })
+        });
+        if (res.ok) {
+          input.value = "";
+          loadFacts();
+        } else {
+          alert("Failed to save fact.");
+        }
+      } catch (e) {
+        alert("Error: " + e);
+      }
+    }
+
+    async function deleteFact(id) {
+      if (!confirm("Are you sure you want to delete this fact? Barnaby will no longer be aware of this piece of information.")) return;
+      try {
+        const res = await fetch(`/api/facts/${id}`, { method: "DELETE" });
+        if (res.ok) {
+          loadFacts();
+        }
+      } catch (e) {
+        alert("Error deleting fact: " + e);
+      }
+    }
+
+    // --- Memories Operations ---
+    async function loadMemories() {
+      const container = document.getElementById("memoriesGrid");
+      container.innerHTML = '<div class="empty-state">Fetching episodic memories...</div>';
+      try {
+        const res = await fetch("/api/memories");
+        const list = await res.json();
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state">No long-term memories stored yet. Barnaby creates summaries of important turns over time.</div>';
+          return;
+        }
+        container.innerHTML = list.map(item => `
+          <div class="card">
+            <div>
+              <div class="card-text">"${escapeHtml(item.content)}"</div>
+              <div class="card-meta">Category: ${escapeHtml(item.category)} | Synthesized: ${new Date(item.created_at).toLocaleString()}</div>
+            </div>
+            <button class="btn-delete" onclick="deleteMemory(${item.id})">Forget</button>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = '<div class="empty-state">⚠️ Failed to load memories.</div>';
+      }
+    }
+
+    async function deleteMemory(id) {
+      if (!confirm("Are you sure you want Barnaby to forget this memory? The semantic embedding and text will be permanently erased.")) return;
+      try {
+        const res = await fetch(`/api/memories/${id}`, { method: "DELETE" });
+        if (res.ok) {
+          loadMemories();
+        }
+      } catch (e) {
+        alert("Error deleting memory: " + e);
+      }
+    }
+
+    // --- Safety Incident Logs ---
+    async function loadSafetyLogs() {
+      const container = document.getElementById("safetyGrid");
+      container.innerHTML = '<div class="empty-state">Fetching safety logs...</div>';
+      try {
+        const res = await fetch("/api/safety");
+        const list = await res.json();
+        if (list.length === 0) {
+          container.innerHTML = '<div class="empty-state">No safety triggers have occurred. (Which is a good thing!)</div>';
+          return;
+        }
+        container.innerHTML = list.map(item => `
+          <div class="card safety-card">
+            <div style="flex: 1;">
+              <div class="card-text"><strong>User Query:</strong> "${escapeHtml(item.message)}"</div>
+              <div><span class="badge-keywords">Trigger: ${escapeHtml(item.triggered_keywords)}</span></div>
+              <div class="card-meta">Triggered: ${new Date(item.timestamp).toLocaleString()}</div>
+            </div>
+          </div>
+        `).join("");
+      } catch (err) {
+        container.innerHTML = '<div class="empty-state">⚠️ Failed to load safety logs.</div>';
+      }
+    }
+
+    // Helper functions
+    function escapeHtml(str) {
+      return (str || '').replace(/[&<>"']/g, function(s){ return {
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[s];});
+    }
+
+    // Load initial tab data
+    loadFacts();
+  </script>
+</body>
+</html>
