@@ -1,5 +1,7 @@
 # 🧠 Barnaby: Empathetic Memory Engine
 
+**Live Demo:** [https://chat-bot-4ltx.onrender.com](https://chat-bot-4ltx.onrender.com)
+
 Barnaby is a persistent, persona-driven AI companion designed to maintain an evolving relationship with the user over time. Unlike standard chatbots that forget the conversation context when the tab is closed, Barnaby utilizes a **Retrieval-Augmented Memory (RAM)** system to separate active dialogue context from a life-long record of facts and episodic memories.
 
 ---
