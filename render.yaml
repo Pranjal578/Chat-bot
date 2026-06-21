@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: barnaby-chatbot
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn main:app
+    envVars:
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: PYTHON_VERSION
+        value: 3.10.12
+    disk:
+      name: barnaby-db-volume
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
