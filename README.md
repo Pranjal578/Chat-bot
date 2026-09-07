@@ -6,6 +6,15 @@ Barnaby is a persistent, persona-driven AI companion designed to maintain an evo
 
 ---
 
+## 📸 Interface Preview
+
+### 💬 Dark Glassmorphic Chat Interface
+Persistent companion chat featuring emotional state tracking, real-time memory retrieval, and empathetic conversation flow.
+
+![Barnaby Chat Interface](screenshot/Screenshot_2026-09-07_16_17_41.png)
+
+---
+
 ## 🚀 Key Features
 
 * **Persisted Persona**: Barnaby is programmed with an observant, dryly humorous, and empathetic tone. He validates emotions and injects lighthearted irony or self-deprecation when stress levels are high.
@@ -38,6 +47,8 @@ User Response <── [Inference: gemini-3.5-flash] <── [Inject facts & rele
 chatbot/
 ├── data/                       # Persistent databases
 │   └── user_profile.db         # SQLite file for facts, memories, and logs
+├── screenshot/                 # UI screenshots and visual assets
+│   └── Screenshot_2026-09-07_16_17_41.png
 ├── src/                        # Source modules
 │   ├── __init__.py             # Package initializer
 │   ├── brain.py                # LLM integration (Gemini REST API & retry logic)
