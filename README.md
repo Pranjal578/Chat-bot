@@ -75,8 +75,8 @@ chatbot/
 ### 2. Installation
 1. Clone the repository:
    ```bash
-   git clone https://github.com/Pranjal578/Chat-bot.git
-   cd Chat-bot
+   git clone https://github.com/Pranjal578/Barnaby-Empathetic-Memory-Engine.git
+   cd Barnaby-Empathetic-Memory-Engine
    ```
 2. Create and activate a virtual environment:
    ```bash
